@@ -112,7 +112,7 @@ processos:{t:"Processos",s:"Processos",i:"📁",n:"Novo processo",f:[["num","Nº
 prazos:{t:"Prazos e Audiências",s:"Prazos",i:"⏰",n:"Novo prazo",f:[["titulo","Descrição"],["data","Data","date"],["processo","Processo","proc"],["tipo","Tipo","sel:Prazo,Audiência,Reunião,Diligência"],["feito","Concluído","sel:Não,Sim"]],c:["data","titulo","tipo","processo","feito"]},
 financeiro:{t:"Financeiro",s:"Financeiro",i:"💰",n:"Novo lançamento",f:[["desc","Descrição"],["cliente","Cliente","ref"],["tipo","Tipo","sel:Honorário (receita),Despesa"],["valor","Valor (R$)","number"],["venc","Vencimento","date"],["status","Status","sel:Pendente,Pago"]],c:["venc","desc","cliente","tipo","valor","status"]}
 };
-var D={},cur="painel",q="",lt=null;
+var D={},cur="painel",q="",lt=null,isAdmin=false;
 var SB=supabase.createClient("https://gqwrsrrtokczohvngzds.supabase.co","sb_publishable_k68QmWK0MNSbAQa8YmoAKQ_HIzWLlG1");
 $.each(E,function(k){D[k]=[]});
 function ymd(o){return new Date(Date.now()+o*864e5).toISOString().slice(0,10)}
@@ -153,7 +153,7 @@ function cell(f,r){var v=r[f[0]],t=f[2]||"";
 /* telas */
 function nav(){var h='<div class="chip"></div><h1>Sistema Jurídico</h1><small>Gestão de escritório · v1.0</small><button data-k="painel"><i>🏠</i><span class="l">Painel</span><span class="s">Painel</span></button>';
  $.each(E,function(k,e){h+='<button data-k="'+k+'"><i>'+e.i+'</i><span class="l">'+e.t+'</span><span class="s">'+e.s+"</span></button>"});
- h+='<button data-k="sair"><i>🚪</i><span class="l">Sair</span><span class="s">Sair</span></button>';$("#nav").html(h).find("button").each(function(){$(this).toggleClass("on",$(this).attr("data-k")==cur)})}
+ if(isAdmin)h+='<button data-k="usuarios"><i>👥</i><span class="l">Usuários</span><span class="s">Usuários</span></button>';h+='<button data-k="sair"><i>🚪</i><span class="l">Sair</span><span class="s">Sair</span></button>';$("#nav").html(h).find("button").each(function(){$(this).toggleClass("on",$(this).attr("data-k")==cur)})}
 function painel(){
  var t=ymd(0),lim=ymd(7),rec=0,pen=0,des=0,pa=$.grep(D.processos,function(p){return p.status=="Em andamento"}).length;
  var pr=$.grep(D.prazos,function(p){return p.feito!="Sim"&&p.data&&p.data<=lim}).sort(function(a,b){return a.data<b.data?-1:1});
@@ -188,7 +188,14 @@ function lista(k){var e=E[k],rows=D[k].slice(),s=q.toLowerCase();
    h+="<td class='ac'><button class='ib' data-e='"+r.id+"' title='Editar'>✎</button><button class='ib r' data-d='"+r.id+"' title='Excluir'>🗑</button></td></tr>"});
   h+="</table>"}
  return h+"</div>"}
-function draw(){$("#main").html(cur=="painel"?painel():lista(cur))}
+function draw(){if(cur=="usuarios"&&isAdmin){usuarios();return}$("#main").html(cur=="painel"?painel():lista(cur))}
+function usuarios(){
+ $("#main").html("<h2>Usuários</h2><div class='tw' style='padding:16px'><h3 style='margin-top:0'>Novo acesso</h3><label>E-mail</label><input id='ue' type='email' autocomplete='off'><label>Senha (mín. 8 caracteres)</label><input id='up' type='text' autocomplete='off'><div id='um' style='min-height:20px;font-size:13px;margin-top:8px'></div><div class='acts'><button class='btn' id='uc'>Criar usuário</button></div></div><div class='tw' id='ul' style='margin-top:16px'><div class='empty'>Carregando…</div></div>");
+ SB.functions.invoke("gerenciar-usuarios",{body:{action:"list"}}).then(function(r){
+  if(r.error||!r.data||r.data.error){$("#ul").html("<div class='empty'>Não foi possível listar os usuários.</div>");return}
+  var h="<table><tr><th>E-mail</th><th>Perfil</th><th>Último acesso</th><th></th></tr>";
+  $.each(r.data.users,function(_,u){h+="<tr><td data-l='E-mail'>"+esc(u.email)+"</td><td data-l='Perfil'>"+(u.admin?"Administrador":"Usuário")+"</td><td data-l='Último acesso'>"+(u.ultimo_acesso?new Date(u.ultimo_acesso).toLocaleString("pt-BR"):"nunca")+"</td><td class='ac'>"+(u.admin?"":"<button class='ib r' data-ud='"+esc(u.id)+"' title='Excluir'>🗑</button>")+"</td></tr>"});
+  $("#ul").html(h+"</table>")})}
 function render(){nav();draw()}
 function form(id){var e=E[cur],r=id?($.grep(D[cur],function(x){return x.id==id})[0]||{}):{};
  var h="<h3>"+(id?"Editar":"Novo")+" — "+e.t+"</h3>";
@@ -225,12 +232,20 @@ $("#main").on("click","[data-e]",function(){form($(this).attr("data-e"))});
 $("#main").on("click","[data-d]",function(){var b=$(this),id=b.attr("data-d");
  if(b.hasClass("conf")){var k=cur;remove(k,id).then(function(){D[k]=$.grep(D[k],function(r){return r.id!=id});render()}).catch(function(e){msg("Não foi possível excluir: "+(e.message||e))})}
  else b.addClass("conf").text("Confirmar?")});
+$("#main").on("click","#uc",function(){var b=$(this).prop("disabled",true);$("#um").css("color","var(--mu)").text("Criando…");
+ SB.functions.invoke("gerenciar-usuarios",{body:{action:"create",email:$("#ue").val(),password:$("#up").val()}}).then(function(r){
+  var err=r.error?"Erro ao comunicar com o servidor.":(r.data&&r.data.error);
+  if(err){b.prop("disabled",false);$("#um").css("color","var(--rd)").text(err);return}
+  usuarios()})});
+$("#main").on("click","[data-ud]",function(){var b=$(this),id=b.attr("data-ud");
+ if(b.hasClass("conf")){SB.functions.invoke("gerenciar-usuarios",{body:{action:"delete",id:id}}).then(function(r){if(r.error||(r.data&&r.data.error))msg("Não foi possível excluir o usuário.");usuarios()})}
+ else b.addClass("conf").text("Confirmar?")});
 $("#md").on("click",function(e){if(e.target===this)closeM()});
 $(document).on("keydown",function(e){if(e.key=="Escape"){closeM();fab(false)}});
 /* login */
 var LG=$('<div id="lg" style="position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;background:rgba(2,11,36,.96);padding:20px"><div style="width:100%;max-width:340px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:24px;backdrop-filter:blur(8px)"><h2 style="font-size:22px">Sistema Jurídico</h2><label>E-mail</label><input id="le" type="email" autocomplete="username"><label>Senha</label><input id="lp" type="password" autocomplete="current-password"><div id="lm" style="color:var(--rd);font-size:13px;min-height:20px;margin-top:8px"></div><div class="acts"><button class="btn" id="lb">Entrar</button></div></div></div>').appendTo("body");
 function boot(){LG.hide();$("#main").html("<div class='empty'>Carregando…</div>");
- migrarLocal().catch(function(){}).then(loadAll).then(function(){render();live()}).catch(function(e){$("#main").html("<div class='empty'>Erro ao carregar: "+esc(e.message||e)+"</div>")})}
+ SB.auth.getUser().then(function(r){isAdmin=!!(r.data&&r.data.user&&r.data.user.app_metadata&&r.data.user.app_metadata.role=="admin")}).catch(function(){}).then(migrarLocal).catch(function(){}).then(loadAll).then(function(){render();live()}).catch(function(e){$("#main").html("<div class='empty'>Erro ao carregar: "+esc(e.message||e)+"</div>")})}
 function entrar(){$("#lm").text("");SB.auth.signInWithPassword({email:$("#le").val().trim(),password:$("#lp").val()}).then(function(r){if(r.error)$("#lm").text("E-mail ou senha incorretos.");else boot()})}
 $("#lb").on("click",entrar);$("#lp").on("keydown",function(e){if(e.key=="Enter")entrar()});
 nav();
