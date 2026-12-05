@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sistema Jurídico — Gestão de Escritório</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;--bg:#020b24;--sf:rgba(14,40,92,.45);--tx:#e6f0ff;--mu:#8fa8d4;--ac:#3fa3ff;--bd:rgba(80,150,255,.25);--rd:#ff6b6b;--gn:#4ade80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--tx);font:15px/1.5 "Segoe UI",system-ui,sans-serif;background:radial-gradient(ellipse at 50% -10%,#0b3a9e 0,transparent 55%),linear-gradient(rgba(63,163,255,.05) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,rgba(63,163,255,.05) 1px,transparent 1px) 0 0/32px 32px,var(--bg);background-attachment:fixed}
+.app{display:flex;min-height:calc(100vh - 64px)}
+footer{margin:0 24px 24px;padding:10px 0;border:1px solid var(--bd);border-radius:99px;background:rgba(4,20,60,.6);backdrop-filter:blur(6px);box-shadow:0 0 18px rgba(63,163,255,.15);overflow:hidden;white-space:nowrap;font:13px system-ui,sans-serif;color:var(--mu)}
+.mq{display:inline-block;padding-left:100%;animation:mq 24s linear infinite}
+.mq b{color:#7fc4ff;font-weight:600}
+footer:hover .mq{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(-100%)}}
+@keyframes fl{50%{translate:0 -4px}}
+nav{width:220px;padding:20px 14px;flex-shrink:0;position:sticky;top:0;max-height:100vh;overflow-y:auto;align-self:flex-start}
+nav h1{font-size:17px;margin:0 8px 4px;letter-spacing:.5px}
+nav small{display:block;margin:0 8px 20px;color:var(--mu);font-size:12px}
+nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:rgba(10,32,84,.72);backdrop-filter:blur(8px);border:1px solid var(--bd);color:inherit;padding:12px 14px;border-radius:14px;font:14px system-ui,sans-serif;cursor:pointer;margin-bottom:12px;box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 16px rgba(63,163,255,.2);animation:fl 4s ease-in-out infinite;transition:transform .2s,box-shadow .2s,background .2s}
+nav button:nth-of-type(2n){animation-delay:-1.4s}nav button:nth-of-type(3n){animation-delay:-2.6s}
+nav button.on,nav button:hover{background:rgba(30,107,255,.4);border-color:var(--ac);box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 22px rgba(63,163,255,.55)}
+nav button:hover{transform:translateY(-3px) scale(1.02)}
+nav i{font-style:normal;font-size:17px}nav .s{display:none}
+main{flex:1;padding:24px;min-width:0}
+h2{margin:0 0 16px;font-size:26px;font-weight:300;letter-spacing:.5px}
+.chip{width:44px;height:44px;margin:14px 20px 22px;border-radius:8px;background:linear-gradient(135deg,#1e6bff,#7fe3ff);transform:rotate(45deg);box-shadow:0 0 24px #3fa3ff,0 0 60px rgba(63,163,255,.5);position:relative}
+.chip:after{content:"";position:absolute;inset:10px;border:2px solid rgba(255,255,255,.75);border-radius:50% 50% 50% 0}
+.hero{position:relative;padding:28px;border:1px solid var(--bd);border-radius:14px;margin-bottom:20px;overflow:hidden;background:radial-gradient(circle at 85% 50%,rgba(63,163,255,.4),transparent 55%),rgba(4,20,60,.6)}
+.hero h2{margin:0 0 4px;font-size:30px}.hero p{margin:0;color:var(--mu)}
+.hero .chip{position:absolute;right:30px;top:50%;margin:-22px 0 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:14px;backdrop-filter:blur(6px);box-shadow:0 0 18px rgba(63,163,255,.12)}
+.card b{display:block;font-size:26px;font-weight:300;color:#7fc4ff;text-shadow:0 0 12px rgba(63,163,255,.7)}
+.card span{color:var(--mu);font:13px system-ui,sans-serif}
+.bar{margin-bottom:12px}
+input,select,textarea{font:14px system-ui,sans-serif;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--sf);color:var(--tx);width:100%}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(63,163,255,.25)}
+.btn{background:linear-gradient(135deg,#1e6bff,#3fd0ff);color:#fff;border:0;border-radius:99px;padding:10px 20px;font:14px system-ui,sans-serif;cursor:pointer;box-shadow:0 0 14px rgba(63,163,255,.45)}
+.btn.g{background:none;color:var(--ac);border:1px solid var(--bd);box-shadow:none}
+.ib{width:36px;height:36px;border-radius:50%;border:1px solid var(--bd);background:rgba(14,40,92,.7);color:var(--tx);cursor:pointer;font-size:15px;margin-left:6px;transition:.15s}
+.ib:hover{box-shadow:0 0 12px rgba(63,163,255,.6);transform:translateY(-1px)}
+.ib.r:hover,.ib.conf{border-color:var(--rd);box-shadow:0 0 12px rgba(255,107,107,.6)}
+.ib.conf{width:auto;border-radius:99px;padding:0 12px;color:var(--rd);font:12px system-ui,sans-serif}
+.tw{overflow-x:auto;background:var(--sf);border:1px solid var(--bd);border-radius:12px;backdrop-filter:blur(6px);box-shadow:0 0 18px rgba(63,163,255,.12)}
+table{width:100%;border-collapse:collapse;font:14px system-ui,sans-serif}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{color:var(--mu);font-weight:600;font-size:12px;text-transform:uppercase}
+td.ac{text-align:right}
+.tag{padding:2px 8px;border-radius:99px;font-size:12px;background:var(--bg);border:1px solid var(--bd)}
+.rd{color:var(--rd);font-weight:600}.gn{color:var(--gn);font-weight:600}
+.empty{padding:24px;text-align:center;color:var(--mu);font-family:system-ui,sans-serif}
+#md{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:30}
+#md.on{display:flex}
+.box{background:#06173f;border:1px solid var(--bd);box-shadow:0 0 40px rgba(63,163,255,.35);border-radius:14px;padding:20px;width:100%;max-width:480px;max-height:90vh;overflow:auto}
+.box label{display:block;margin:10px 0 4px;font:13px system-ui,sans-serif;color:var(--mu)}
+.box h3{margin:0}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(2px);display:none;z-index:14}
+#fw{position:fixed;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:flex-end;gap:12px;z-index:15}
+#fab{width:60px;height:60px;border-radius:50%;border:0;color:#fff;font-size:32px;line-height:1;cursor:pointer;background:linear-gradient(135deg,#1e6bff,#3fd0ff);box-shadow:0 6px 24px rgba(30,107,255,.65),0 0 30px rgba(63,208,255,.4);transition:transform .25s}
+#fw.open #fab{transform:rotate(135deg)}
+.mini{display:flex;align-items:center;gap:10px;cursor:pointer;opacity:0;transform:translateY(12px) scale(.9);pointer-events:none;transition:.22s}
+#fw.open .mini{opacity:1;transform:none;pointer-events:auto}
+#fw.open .mini:nth-child(3){transition-delay:.03s}#fw.open .mini:nth-child(2){transition-delay:.06s}#fw.open .mini:nth-child(1){transition-delay:.09s}
+.mini span{background:rgba(4,20,60,.95);border:1px solid var(--bd);padding:6px 14px;border-radius:99px;font:13px system-ui,sans-serif}
+.mini i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:19px;background:rgba(14,40,92,.97);border:1px solid var(--bd);box-shadow:0 0 16px rgba(63,163,255,.45)}
+@media (max-width:900px){nav{width:180px}main{padding:18px}}
+@media (max-width:720px){
+.app{flex-direction:column}
+nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));top:auto;width:auto;height:auto;display:flex;justify-content:space-around;padding:6px;border-radius:22px;border:1px solid var(--bd);background:rgba(4,16,48,.9);backdrop-filter:blur(14px);box-shadow:0 8px 30px rgba(0,0,0,.5),0 0 24px rgba(63,163,255,.25);z-index:12}
+nav h1,nav small,nav .chip,nav .l,.hero .chip{display:none}
+nav .s{display:block}
+nav button{flex:1;flex-direction:column;justify-content:center;gap:1px;padding:6px 2px;font-size:10px;margin:0;text-align:center;border-radius:16px;background:none;border:1px solid transparent;box-shadow:none;animation:none;backdrop-filter:none}
+nav i{font-size:19px}
+main{padding:14px 14px 24px}
+h2{font-size:22px}.hero{padding:18px}.hero h2{font-size:24px}
+.cards{grid-template-columns:repeat(2,1fr);gap:10px}.card b{font-size:20px}
+#fw{bottom:calc(92px + env(safe-area-inset-bottom,0px));right:16px}
+.tw{background:none;border:0;box-shadow:none;backdrop-filter:none;overflow:visible}
+table,tbody,tr,td{display:block}
+tr:first-child{display:none}
+tr{background:var(--sf);border:1px solid var(--bd);border-radius:12px;margin-bottom:10px;padding:6px 14px;box-shadow:0 0 14px rgba(63,163,255,.1)}
+td{display:flex;justify-content:space-between;align-items:center;gap:12px;white-space:normal;text-align:right;border:0;border-bottom:1px dashed var(--bd);padding:8px 0}
+td:before{content:attr(data-l);color:var(--mu);font-size:12px;text-transform:uppercase;text-align:left;flex-shrink:0}
+td:last-child{border:0}
+td.ac{justify-content:flex-end}td.ac:before{content:none}
+#md{align-items:flex-end;padding:0}
+.box{max-width:none;border-radius:16px 16px 0 0;max-height:92vh;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+input,select,textarea{font-size:16px}
+.acts .btn{flex:1}footer{margin:0 14px 100px}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<footer><div class="mq">© 2026 — <b>Todos os direitos reservados a André Almeida</b> — Sistema Jurídico v1.0</div></footer>
+<div id="scrim"></div>
+<div id="fw"><div id="minis"></div><button id="fab" aria-label="Adicionar">+</button></div>
+<div id="md"><div class="box" id="box"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+$(function(){
+var E={
+clientes:{t:"Clientes",s:"Clientes",i:"👤",n:"Novo cliente",f:[["nome","Nome completo"],["doc","CPF/CNPJ"],["tel","Telefone"],["email","E-mail"],["obs","Observações","textarea"]],c:["nome","doc","tel","email"]},
+processos:{t:"Processos",s:"Processos",i:"📁",n:"Novo processo",f:[["num","Nº do processo"],["cliente","Cliente","ref"],["area","Área","sel:Cível,Trabalhista,Criminal,Família,Tributário,Previdenciário,Empresarial"],["tribunal","Vara/Tribunal"],["status","Status","sel:Em andamento,Suspenso,Arquivado,Encerrado"],["valor","Valor da causa (R$)","number"],["obs","Observações","textarea"]],c:["num","cliente","area","status","valor"]},
+prazos:{t:"Prazos e Audiências",s:"Prazos",i:"⏰",n:"Novo prazo",f:[["titulo","Descrição"],["data","Data","date"],["processo","Processo","proc"],["tipo","Tipo","sel:Prazo,Audiência,Reunião,Diligência"],["feito","Concluído","sel:Não,Sim"]],c:["data","titulo","tipo","processo","feito"]},
+financeiro:{t:"Financeiro",s:"Financeiro",i:"💰",n:"Novo lançamento",f:[["desc","Descrição"],["cliente","Cliente","ref"],["tipo","Tipo","sel:Honorário (receita),Despesa"],["valor","Valor (R$)","number"],["venc","Vencimento","date"],["status","Status","sel:Pendente,Pago"]],c:["venc","desc","cliente","tipo","valor","status"]}
+};
+var D={},cur="painel",q="",lt=null;
+var SB=supabase.createClient("https://gqwrsrrtokczohvngzds.supabase.co","sb_publishable_k68QmWK0MNSbAQa8YmoAKQ_HIzWLlG1");
+$.each(E,function(k){D[k]=[]});
+function ymd(o){return new Date(Date.now()+o*864e5).toISOString().slice(0,10)}
+function chk(r){if(r.error)throw r.error;return r}
+function msg(m){alert(m)}
+function toDb(k,o){var r=$.extend({},o);
+ if(k=="processos"||k=="financeiro")r.valor=(r.valor===""||r.valor==null)?null:+r.valor;
+ if(k=="prazos")r.data=r.data||null;
+ if(k=="financeiro")r.venc=r.venc||null;
+ return r}
+function fromDb(r){var o={};$.each(r,function(c,v){if(c!="created_at")o[c]=v==null?"":String(v)});return o}
+function loadAll(){return Promise.all(Object.keys(E).map(function(k){
+ return SB.from(k).select("*").order("created_at",{ascending:true}).then(chk).then(function(r){D[k]=r.data.map(fromDb)})}))}
+function upsert(k,o){return SB.from(k).upsert(toDb(k,o)).then(chk)}
+function remove(k,id){return SB.from(k).delete().eq("id",id).then(chk)}
+function migrarLocal(){
+ if(localStorage.getItem("sj_migrado"))return Promise.resolve();
+ var L={};try{L=JSON.parse(localStorage.getItem("sj")||"{}")}catch(e){}
+ var jobs=[];
+ $.each(E,function(k){$.each(L[k]||[],function(_,o){
+  if(/^(demo|dp|dz|df)/.test(String(o.id)))return;
+  jobs.push(upsert(k,o))})});
+ return Promise.all(jobs).then(function(){localStorage.setItem("sj_migrado","1")})}
+function live(){SB.channel("sj-live").on("postgres_changes",{event:"*",schema:"public"},function(){
+ clearTimeout(lt);lt=setTimeout(function(){if(!$("#md").hasClass("on"))loadAll().then(render)},400)}).subscribe()}
+/* utilitários */
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function brl(v){return (+v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
+function dt(s){return s?s.split("-").reverse().join("/"):"—"}
+function nm(id){var c=$.grep(D.clientes,function(x){return x.id==id})[0];return c?c.nome:"—"}
+function pn(id){var p=$.grep(D.processos,function(x){return x.id==id})[0];return p?p.num:"—"}
+function fld(e,k){return $.grep(e.f,function(f){return f[0]==k})[0]}
+function cell(f,r){var v=r[f[0]],t=f[2]||"";
+ if(t=="ref")return esc(nm(v));if(t=="proc")return esc(pn(v));
+ if(t=="date")return dt(v);if(t=="number")return v?brl(v):"—";
+ if(f[0]=="status"||f[0]=="area"||f[0]=="tipo")return '<span class="tag">'+esc(v)+"</span>";
+ return esc(v||"—")}
+/* telas */
+function nav(){var h='<div class="chip"></div><h1>Sistema Jurídico</h1><small>Gestão de escritório · v1.0</small><button data-k="painel"><i>🏠</i><span class="l">Painel</span><span class="s">Painel</span></button>';
+ $.each(E,function(k,e){h+='<button data-k="'+k+'"><i>'+e.i+'</i><span class="l">'+e.t+'</span><span class="s">'+e.s+"</span></button>"});
+ h+='<button data-k="sair"><i>🚪</i><span class="l">Sair</span><span class="s">Sair</span></button>';$("#nav").html(h).find("button").each(function(){$(this).toggleClass("on",$(this).attr("data-k")==cur)})}
+function painel(){
+ var t=ymd(0),lim=ymd(7),rec=0,pen=0,des=0,pa=$.grep(D.processos,function(p){return p.status=="Em andamento"}).length;
+ var pr=$.grep(D.prazos,function(p){return p.feito!="Sim"&&p.data&&p.data<=lim}).sort(function(a,b){return a.data<b.data?-1:1});
+ $.each(D.financeiro,function(_,f){var v=+f.valor||0;if(f.tipo=="Despesa"){if(f.status=="Pago")des+=v}else{f.status=="Pago"?rec+=v:pen+=v}});
+ var h="<div class='hero'><div class='chip'></div><h2>Painel</h2><p>Visão geral do escritório</p></div><div class='cards'>"+
+ "<div class='card'><b>"+D.clientes.length+"</b><span>Clientes</span></div>"+
+ "<div class='card'><b>"+pa+"</b><span>Processos em andamento</span></div>"+
+ "<div class='card'><b>"+pr.length+"</b><span>Prazos até 7 dias</span></div>"+
+ "<div class='card'><b>"+brl(pen)+"</b><span>Honorários a receber</span></div>"+
+ "<div class='card'><b>"+brl(rec)+"</b><span>Honorários recebidos</span></div>"+
+ "<div class='card'><b>"+brl(rec-des)+"</b><span>Saldo (recebido − despesas)</span></div></div>"+
+ "<h3>Próximos prazos e audiências</h3><div class='tw'>";
+ if(!pr.length)h+="<div class='empty'>Nenhum prazo pendente nos próximos 7 dias.</div>";
+ else{h+="<table><tr><th>Data</th><th>Descrição</th><th>Tipo</th><th>Processo</th></tr>";
+  $.each(pr,function(_,p){h+="<tr><td data-l='Data' class='"+(p.data<t?"rd":"")+"'>"+dt(p.data)+(p.data<t?" (vencido)":"")+"</td><td data-l='Descrição'>"+esc(p.titulo)+"</td><td data-l='Tipo'>"+esc(p.tipo)+"</td><td data-l='Processo'>"+esc(pn(p.processo))+"</td></tr>"});
+  h+="</table>"}
+ return h+"</div>"}
+function lista(k){var e=E[k],rows=D[k].slice(),s=q.toLowerCase();
+ if(k=="prazos")rows.sort(function(a,b){return (a.data||"")<(b.data||"")?-1:1});
+ if(s)rows=$.grep(rows,function(r){return e.f.some(function(f){var v=f[2]=="ref"?nm(r[f[0]]):f[2]=="proc"?pn(r[f[0]]):r[f[0]];return String(v||"").toLowerCase().indexOf(s)>-1})});
+ var h="<h2>"+e.t+"</h2><div class='bar'><input id='q' placeholder='🔍 Buscar…' value='"+esc(q)+"'></div><div class='tw'>";
+ if(!rows.length)h+="<div class='empty'>Nenhum registro.</div>";
+ else{h+="<table><tr>";
+  $.each(e.c,function(_,c){h+="<th>"+fld(e,c)[1]+"</th>"});
+  h+="<th></th></tr>";
+  $.each(rows,function(_,r){h+="<tr>";
+   $.each(e.c,function(_,c){var f=fld(e,c),x=cell(f,r);
+    if(k=="prazos"&&c=="data"&&r.feito!="Sim"&&r.data<ymd(0))x="<span class='rd'>"+x+"</span>";
+    if(k=="prazos"&&c=="feito")x=r.feito=="Sim"?"<span class='gn'>Sim</span>":"Não";
+    if(k=="financeiro"&&c=="status")x=r.status=="Pago"?"<span class='gn'>Pago</span>":"<span class='rd'>Pendente</span>";
+    h+="<td data-l='"+f[1]+"'>"+x+"</td>"});
+   h+="<td class='ac'><button class='ib' data-e='"+r.id+"' title='Editar'>✎</button><button class='ib r' data-d='"+r.id+"' title='Excluir'>🗑</button></td></tr>"});
+  h+="</table>"}
+ return h+"</div>"}
+function draw(){$("#main").html(cur=="painel"?painel():lista(cur))}
+function render(){nav();draw()}
+function form(id){var e=E[cur],r=id?($.grep(D[cur],function(x){return x.id==id})[0]||{}):{};
+ var h="<h3>"+(id?"Editar":"Novo")+" — "+e.t+"</h3>";
+ $.each(e.f,function(_,f){var t=f[2]||"text",v=r[f[0]]==null?"":r[f[0]];
+  h+="<label>"+f[1]+"</label>";
+  if(t=="textarea")h+="<textarea rows='3' data-f='"+f[0]+"'>"+esc(v)+"</textarea>";
+  else if(t=="ref"||t=="proc"||t.indexOf("sel:")==0){
+   var o=t=="ref"?$.map(D.clientes,function(c){return[[c.id,c.nome]]}):t=="proc"?$.map(D.processos,function(p){return[[p.id,p.num]]}):$.map(t.slice(4).split(","),function(s){return[[s,s]]});
+   h+="<select data-f='"+f[0]+"'><option value=''>— selecione —</option>";
+   $.each(o,function(_,x){h+="<option value='"+esc(x[0])+"'"+(x[0]==v?" selected":"")+">"+esc(x[1])+"</option>"});
+   h+="</select>"}
+  else h+="<input type='"+t+"' step='0.01' data-f='"+f[0]+"' value='"+esc(v)+"'>"});
+ h+="<div class='acts'><button class='btn g' id='cx'>Cancelar</button><button class='btn' id='ok'>Salvar</button></div>";
+ $("#box").html(h);$("#md").addClass("on");
+ $("#cx").on("click",closeM);
+ $("#ok").on("click",function(){var o=id?$.extend({},r):{id:Date.now()+""},btn=$(this).prop("disabled",true);
+  $("#box [data-f]").each(function(){o[$(this).attr("data-f")]=$(this).val()});
+  upsert(cur,o).then(function(){
+   if(id){var i=D[cur].findIndex(function(x){return x.id==id});if(i>-1)D[cur][i]=o}else D[cur].push(o);
+   closeM();render()
+  }).catch(function(e){btn.prop("disabled",false);msg("Não foi possível salvar: "+(e.message||e))})})}
+function closeM(){$("#md").removeClass("on")}
+function fab(open){$("#fw").toggleClass("open",open);$("#scrim").toggle(open)}
+/* botão flutuante com atalhos */
+var mh="";$.each(E,function(k,e){mh='<div class="mini" data-k="'+k+'"><span>'+e.n+"</span><i>"+e.i+"</i></div>"+mh});
+$("#minis").css({display:"flex",flexDirection:"column",gap:"12px",alignItems:"flex-end"}).html(mh);
+$("#fab").on("click",function(){fab(!$("#fw").hasClass("open"))});
+$("#scrim").on("click",function(){fab(false)});
+$("#minis").on("click",".mini",function(){cur=$(this).attr("data-k");q="";fab(false);render();form(null)});
+/* eventos */
+$("#nav").on("click","button",function(){if($(this).attr("data-k")=="sair"){SB.auth.signOut().then(function(){location.reload()});return}cur=$(this).attr("data-k");q="";fab(false);render();window.scrollTo(0,0)});
+$("#main").on("input","#q",function(){q=this.value;var p=this.selectionStart;draw();var n=$("#q").get(0);n.focus();n.setSelectionRange(p,p)});
+$("#main").on("click","[data-e]",function(){form($(this).attr("data-e"))});
+$("#main").on("click","[data-d]",function(){var b=$(this),id=b.attr("data-d");
+ if(b.hasClass("conf")){var k=cur;remove(k,id).then(function(){D[k]=$.grep(D[k],function(r){return r.id!=id});render()}).catch(function(e){msg("Não foi possível excluir: "+(e.message||e))})}
+ else b.addClass("conf").text("Confirmar?")});
+$("#md").on("click",function(e){if(e.target===this)closeM()});
+$(document).on("keydown",function(e){if(e.key=="Escape"){closeM();fab(false)}});
+/* login */
+var LG=$('<div id="lg" style="position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;background:rgba(2,11,36,.96);padding:20px"><div style="width:100%;max-width:340px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:24px;backdrop-filter:blur(8px)"><h2 style="font-size:22px">Sistema Jurídico</h2><label>E-mail</label><input id="le" type="email" autocomplete="username"><label>Senha</label><input id="lp" type="password" autocomplete="current-password"><div id="lm" style="color:var(--rd);font-size:13px;min-height:20px;margin-top:8px"></div><div class="acts"><button class="btn" id="lb">Entrar</button></div></div></div>').appendTo("body");
+function boot(){LG.hide();$("#main").html("<div class='empty'>Carregando…</div>");
+ migrarLocal().catch(function(){}).then(loadAll).then(function(){render();live()}).catch(function(e){$("#main").html("<div class='empty'>Erro ao carregar: "+esc(e.message||e)+"</div>")})}
+function entrar(){$("#lm").text("");SB.auth.signInWithPassword({email:$("#le").val().trim(),password:$("#lp").val()}).then(function(r){if(r.error)$("#lm").text("E-mail ou senha incorretos.");else boot()})}
+$("#lb").on("click",entrar);$("#lp").on("keydown",function(e){if(e.key=="Enter")entrar()});
+nav();
+SB.auth.getSession().then(function(r){if(r.data&&r.data.session)boot();else LG.css("display","flex")});
+});
+</script>
+</body>
+</html>
