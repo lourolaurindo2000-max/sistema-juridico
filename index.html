@@ -58,6 +58,8 @@ td.ac{text-align:right}
 .box label{display:block;margin:10px 0 4px;font:13px system-ui,sans-serif;color:var(--mu)}
 .box h3{margin:0}
 .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+#lg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;z-index:40;background:rgba(2,11,36,.97)}
+#lg.on{display:flex}
 #scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(2px);display:none;z-index:14}
 #fw{position:fixed;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:flex-end;gap:12px;z-index:15}
 #fab{width:60px;height:60px;border-radius:50%;border:0;color:#fff;font-size:32px;line-height:1;cursor:pointer;background:linear-gradient(135deg,#1e6bff,#3fd0ff);box-shadow:0 6px 24px rgba(30,107,255,.65),0 0 30px rgba(63,208,255,.4);transition:transform .25s}
@@ -98,11 +100,13 @@ input,select,textarea{font-size:16px}
 <nav id="nav"></nav>
 <main id="main"></main>
 </div>
-<footer><div class="mq">© 2026 — <b>Todos os direitos reservados a André Almeida</b> — Sistema Jurídico v1.0</div></footer>
+<footer><div class="mq">© 2026 — <b>Todos os direitos reservados a André Almeida</b> — Sistema Jurídico v1.1</div></footer>
+<div id="lg"><form id="lgf" class="box" style="max-width:380px;border-radius:14px"><div class="chip" style="margin:6px auto 22px"></div><h3 style="text-align:center">Sistema Jurídico</h3><label>E-mail</label><input id="em" type="email" required autocomplete="username"><label>Senha</label><input id="pw" type="password" required autocomplete="current-password"><p id="lgmsg" class="rd"></p><div class="acts"><button class="btn" style="width:100%">Entrar</button></div></form></div>
 <div id="scrim"></div>
 <div id="fw"><div id="minis"></div><button id="fab" aria-label="Adicionar">+</button></div>
 <div id="md"><div class="box" id="box"></div></div>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 $(function(){
 var E={
@@ -111,22 +115,29 @@ processos:{t:"Processos",s:"Processos",i:"📁",n:"Novo processo",f:[["num","Nº
 prazos:{t:"Prazos e Audiências",s:"Prazos",i:"⏰",n:"Novo prazo",f:[["titulo","Descrição"],["data","Data","date"],["processo","Processo","proc"],["tipo","Tipo","sel:Prazo,Audiência,Reunião,Diligência"],["feito","Concluído","sel:Não,Sim"]],c:["data","titulo","tipo","processo","feito"]},
 financeiro:{t:"Financeiro",s:"Financeiro",i:"💰",n:"Novo lançamento",f:[["desc","Descrição"],["cliente","Cliente","ref"],["tipo","Tipo","sel:Honorário (receita),Despesa"],["valor","Valor (R$)","number"],["venc","Vencimento","date"],["status","Status","sel:Pendente,Pago"]],c:["venc","desc","cliente","tipo","valor","status"]}
 };
-var D={},cur="painel",q="";
-try{D=JSON.parse(localStorage.getItem("sj")||"{}")}catch(e){}
-$.each(E,function(k){D[k]=D[k]||[]});
-function save(){try{localStorage.setItem("sj",JSON.stringify(D))}catch(e){}}
+var SUPABASE_URL="https://vcpltdqbbkdlmntknwpk.supabase.co",SUPABASE_KEY="sb_publishable_PMcoppH81Px8uQBU1H32JQ_42HXmX9v";
+var D={},cur="painel",q="",sb=null,TB="juridico_registros";
+$.each(E,function(k){D[k]=[]});
 function ymd(o){return new Date(Date.now()+o*864e5).toISOString().slice(0,10)}
-/* dados de demonstração */
-var N=["Ana Paula Ferreira","Carlos Eduardo Menezes","Mariana Souza Lima","João Pedro Barbosa","Fernanda Alves Costa","Ricardo Nunes Teixeira","Juliana Rocha Martins","Paulo Roberto Dias","Camila Ribeiro Santos","Marcos Vinícius Araújo","Patrícia Gomes Carvalho","Rafael Cardoso Pinto","Luciana Monteiro Freitas","Eduardo Batista Moura","Beatriz Cunha Oliveira","Gustavo Henrique Lopes","Aline Machado Correia","Felipe Andrade Soares","Renata Duarte Campos","Thiago Azevedo Ramos","Vanessa Pereira Nogueira","Leandro Siqueira Melo","Débora Figueiredo Reis","Rodrigo Medeiros Borges","Cláudia Tavares Viana","Bruno Henrique Castro","Tatiane Lacerda Fonseca","Sérgio Antunes Vieira","Priscila Moreira Barros","Alexandre Guimarães Pires"],i;
-if(!D.seeded){D.seeded=1;$.each(N,function(i,n){D.clientes.push({id:"demo"+i,nome:n,doc:((i*37+11)%900+100)+"."+((i*53)%900+100)+"."+((i*71)%900+100)+"-"+((i*7)%90+10),tel:"(73) 9"+(8100+i*53)+"-"+(1000+i*211),email:n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(" ")[0]+"."+i+"@exemplo.com.br",obs:"Cliente fictício (demonstração)"})})}
-if(!D.seeded2){D.seeded2=1;
-var A=["Cível","Trabalhista","Criminal","Família","Tributário","Previdenciário","Empresarial"],S=["Em andamento","Em andamento","Em andamento","Suspenso","Arquivado","Encerrado"],T=["Vara Cível de Itabuna","Vara do Trabalho de Ilhéus","Vara Criminal de Ilhéus","Vara de Família de Itabuna","Vara da Fazenda Pública de Ilhéus","Juizado Especial de Itabuna","Vara Empresarial de Salvador"],TT=["Contestação","Recurso de apelação","Réplica à contestação","Audiência de conciliação","Audiência de instrução e julgamento","Manifestação sobre laudo pericial","Embargos de declaração","Reunião com o cliente","Juntada de documentos","Diligência no cartório","Contrarrazões","Perícia técnica"],TP=["Prazo","Prazo","Prazo","Audiência","Audiência","Prazo","Prazo","Reunião","Diligência","Diligência","Prazo","Diligência"];
-for(i=0;i<24;i++)D.processos.push({id:"dp"+i,num:String(1000000+i*7919).padStart(7,"0")+"-"+String(10+i*3).padStart(2,"0")+".2026.8.05."+String(1+i%9).padStart(4,"0"),cliente:"demo"+i,area:A[i%7],tribunal:T[i%7],status:S[i%6],valor:String(5000+i*3170),obs:"Processo fictício (demonstração)"});
-for(i=0;i<30;i++){var o=Math.round(i*1.3-4);D.prazos.push({id:"dz"+i,titulo:TT[i%12],data:ymd(o),processo:"dp"+(i%24),tipo:TP[i%12],feito:(o<0&&i%2)?"Sim":"Não"})}}
-if(!D.seeded3){D.seeded3=1;
-var HD=["Honorários iniciais","Parcela de honorários","Honorários de êxito","Consulta jurídica","Elaboração de contrato","Acompanhamento processual"],DD=["Custas judiciais","Aluguel do escritório","Assinatura de sistema jurídico","Energia e internet","Material de escritório","Perícia técnica","Diligências e correios","Anuidade da OAB"];
-for(i=0;i<30;i++){var dd=Math.round(i*3-40),dp=i%4==3;D.financeiro.push({id:"df"+i,desc:dp?DD[i%8]:HD[i%6],cliente:dp?"":"demo"+i,tipo:dp?"Despesa":"Honorário (receita)",valor:String(dp?120+i*55:800+i*370),venc:ymd(dd),status:dd<0?(i%7==2?"Pendente":"Pago"):"Pendente"})}}
-save();
+function erro(r){if(r&&r.error)alert("Erro no banco de dados: "+r.error.message)}
+function upsert(c,o){sb.from(TB).upsert({colecao:c,id:o.id,dados:o,atualizado_em:new Date().toISOString()}).then(erro)}
+function rem(c,id){sb.from(TB).delete().eq("colecao",c).eq("id",id).then(erro)}
+function pg(from){return sb.from(TB).select("colecao,id,dados").order("id").range(from,from+999).then(function(r){if(r.error){erro(r);return}
+ $.each(r.data,function(_,x){if(D[x.colecao])D[x.colecao].push(x.dados)});if(r.data.length==1000)return pg(from+1000)})}
+function start(){$("#lg").removeClass("on");
+ pg(0).then(function(){render()});
+ sb.channel("jur").on("postgres_changes",{event:"*",schema:"public",table:TB},function(p){
+  var n=p.new||{},o=p.old||{},c;
+  if(p.eventType=="DELETE"){c=o.colecao;if(D[c])D[c]=$.grep(D[c],function(r){return r.id!=o.id})}
+  else{c=n.colecao;if(D[c]){D[c]=$.grep(D[c],function(r){return r.id!=n.id});D[c].push(n.dados)}}
+  if(!$("#q").is(":focus"))render()}).subscribe()}
+function init(){
+ $("#lg").addClass("on");
+ if(SUPABASE_URL.indexOf("COLE")==0){$("#lgmsg").text("Configure a URL e a chave do Supabase no início do script.");return}
+ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ sb.auth.getSession().then(function(r){if(r.data.session)start()});
+ $("#lgf").on("submit",function(e){e.preventDefault();$("#lgmsg").text("");
+  sb.auth.signInWithPassword({email:$("#em").val(),password:$("#pw").val()}).then(function(r){if(r.error)$("#lgmsg").text("E-mail ou senha incorretos.");else start()})})}
 /* utilitários */
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function brl(v){return (+v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
@@ -140,9 +151,9 @@ function cell(f,r){var v=r[f[0]],t=f[2]||"";
  if(f[0]=="status"||f[0]=="area"||f[0]=="tipo")return '<span class="tag">'+esc(v)+"</span>";
  return esc(v||"—")}
 /* telas */
-function nav(){var h='<div class="chip"></div><h1>Sistema Jurídico</h1><small>Gestão de escritório · v1.0</small><button data-k="painel"><i>🏠</i><span class="l">Painel</span><span class="s">Painel</span></button>';
+function nav(){var h='<div class="chip"></div><h1>Sistema Jurídico</h1><small>Gestão de escritório · v1.1</small><button data-k="painel"><i>🏠</i><span class="l">Painel</span><span class="s">Painel</span></button>';
  $.each(E,function(k,e){h+='<button data-k="'+k+'"><i>'+e.i+'</i><span class="l">'+e.t+'</span><span class="s">'+e.s+"</span></button>"});
- $("#nav").html(h).find("button").each(function(){$(this).toggleClass("on",$(this).attr("data-k")==cur)})}
+ h+='<button data-k="sair"><i>🚪</i><span class="l">Sair</span><span class="s">Sair</span></button>';$("#nav").html(h).find("button").each(function(){$(this).toggleClass("on",$(this).attr("data-k")==cur)})}
 function painel(){
  var t=ymd(0),lim=ymd(7),rec=0,pen=0,des=0,pa=$.grep(D.processos,function(p){return p.status=="Em andamento"}).length;
  var pr=$.grep(D.prazos,function(p){return p.feito!="Sim"&&p.data&&p.data<=lim}).sort(function(a,b){return a.data<b.data?-1:1});
@@ -195,7 +206,7 @@ function form(id){var e=E[cur],r=id?($.grep(D[cur],function(x){return x.id==id})
  $("#cx").on("click",closeM);
  $("#ok").on("click",function(){var o=id?r:{id:Date.now()+""};
   $("#box [data-f]").each(function(){o[$(this).attr("data-f")]=$(this).val()});
-  if(!id)D[cur].push(o);save();closeM();render()})}
+  if(!id)D[cur].push(o);upsert(cur,o);closeM();render()})}
 function closeM(){$("#md").removeClass("on")}
 function fab(open){$("#fw").toggleClass("open",open);$("#scrim").toggle(open)}
 /* botão flutuante com atalhos */
@@ -205,15 +216,15 @@ $("#fab").on("click",function(){fab(!$("#fw").hasClass("open"))});
 $("#scrim").on("click",function(){fab(false)});
 $("#minis").on("click",".mini",function(){cur=$(this).attr("data-k");q="";fab(false);render();form(null)});
 /* eventos */
-$("#nav").on("click","button",function(){cur=$(this).attr("data-k");q="";fab(false);render();window.scrollTo(0,0)});
+$("#nav").on("click","button",function(){if($(this).attr("data-k")=="sair"){sb.auth.signOut().then(function(){location.reload()});return}cur=$(this).attr("data-k");q="";fab(false);render();window.scrollTo(0,0)});
 $("#main").on("input","#q",function(){q=this.value;var p=this.selectionStart;draw();var n=$("#q").get(0);n.focus();n.setSelectionRange(p,p)});
 $("#main").on("click","[data-e]",function(){form($(this).attr("data-e"))});
 $("#main").on("click","[data-d]",function(){var b=$(this),id=b.attr("data-d");
- if(b.hasClass("conf")){D[cur]=$.grep(D[cur],function(r){return r.id!=id});save();render()}
+ if(b.hasClass("conf")){D[cur]=$.grep(D[cur],function(r){return r.id!=id});rem(cur,id);render()}
  else b.addClass("conf").text("Confirmar?")});
 $("#md").on("click",function(e){if(e.target===this)closeM()});
 $(document).on("keydown",function(e){if(e.key=="Escape"){closeM();fab(false)}});
-render();
+init();
 });
 </script>
 </body>
