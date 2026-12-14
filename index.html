@@ -70,9 +70,24 @@ td.ac{text-align:right}
 #fw.open .mini:nth-child(3){transition-delay:.03s}#fw.open .mini:nth-child(2){transition-delay:.06s}#fw.open .mini:nth-child(1){transition-delay:.09s}
 .mini span{background:rgba(4,20,60,.95);border:1px solid var(--bd);padding:6px 14px;border-radius:99px;font:13px system-ui,sans-serif}
 .mini i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:19px;background:rgba(14,40,92,.97);border:1px solid var(--bd);box-shadow:0 0 16px rgba(63,163,255,.45)}
+.pf{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:16px;backdrop-filter:blur(6px)}
+.pf h3{margin:0 0 8px;font-size:16px;font-weight:600;color:#7fc4ff}
+.pf label{display:block;margin:10px 0 4px;font:13px system-ui,sans-serif;color:var(--mu)}
+.pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+.ck{display:flex!important;align-items:center;gap:8px;color:var(--tx)!important;cursor:pointer}.ck input{width:auto}
+#sug{position:relative}#sug div.it{padding:10px 12px;border:1px solid var(--bd);border-top:0;background:#06173f;cursor:pointer;font:14px system-ui,sans-serif}
+#sug div.it:hover{background:rgba(30,107,255,.4)}#sug small{color:var(--mu);margin-left:8px}
+.sel{margin-top:8px;padding:8px 12px;border-radius:10px;border:1px solid var(--gn);color:var(--gn);font:13px system-ui,sans-serif}
+.paper{background:#fff;color:#111;max-width:800px;margin:16px auto;padding:60px 70px;border-radius:4px;box-shadow:0 0 30px rgba(63,163,255,.35);font:15px/1.8 "Times New Roman",Times,serif;text-align:justify;outline:0}
+.paper h1{text-align:center;font-size:20px;letter-spacing:1px;margin:0 0 30px}
+.paper p{margin:0 0 16px}.paper .dt{text-align:right;margin-top:30px}
+.paper .as{margin:70px auto 0;width:60%;border-top:1px solid #111;text-align:center;padding-top:6px;line-height:1.4}
+#prt{display:none}
+@media print{body{background:#fff}body>*:not(#prt){display:none!important}#prt{display:block}#prt .paper{box-shadow:none;margin:0;padding:0;max-width:none}@page{margin:2.5cm 2cm}}
 @media (max-width:900px){nav{width:180px}main{padding:18px}}
 @media (max-width:720px){
 .app{flex-direction:column}
+.paper{padding:28px 22px;font-size:14px}
 nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));top:auto;width:auto;height:auto;display:flex;justify-content:space-around;padding:6px;border-radius:22px;border:1px solid var(--bd);background:rgba(4,16,48,.9);backdrop-filter:blur(14px);box-shadow:0 8px 30px rgba(0,0,0,.5),0 0 24px rgba(63,163,255,.25);z-index:12}
 nav h1,nav small,nav .chip,nav .l,.hero .chip{display:none}
 nav .s{display:block}
@@ -101,17 +116,18 @@ input,select,textarea{font-size:16px}
 <nav id="nav"></nav>
 <main id="main"></main>
 </div>
-<footer><div class="mq">© 2026 — <b>Todos os direitos reservados a André Almeida</b> — Sistema Jurídico v1.1</div></footer>
+<footer><div class="mq">© 2026 — <b>Todos os direitos reservados a André Almeida</b> — Sistema Jurídico v1.2</div></footer>
 <div id="lg"><form id="lgf" class="box" style="max-width:380px;border-radius:14px"><div class="chip" style="margin:6px auto 22px"></div><h3 style="text-align:center">Sistema Jurídico</h3><label>E-mail</label><input id="em" type="email" required autocomplete="username"><label>Senha</label><div class="pwb"><input id="pw" type="password" required autocomplete="current-password"><button type="button" id="eye" aria-label="Mostrar senha" title="Mostrar senha">👁</button></div><p id="lgmsg" class="rd"></p><div class="acts"><button class="btn" style="width:100%">Entrar</button></div></form></div>
 <div id="scrim"></div>
 <div id="fw"><div id="minis"></div><button id="fab" aria-label="Adicionar">+</button></div>
 <div id="md"><div class="box" id="box"></div></div>
+<div id="prt"></div>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 $(function(){
 var E={
-clientes:{t:"Clientes",s:"Clientes",i:"👤",n:"Novo cliente",f:[["nome","Nome completo"],["doc","CPF/CNPJ"],["tel","Telefone"],["email","E-mail"],["obs","Observações","textarea"]],c:["nome","doc","tel","email"]},
+clientes:{t:"Clientes",s:"Clientes",i:"👤",n:"Novo cliente",f:[["nome","Nome completo"],["doc","CPF/CNPJ"],["tel","Telefone"],["email","E-mail"],["rg","RG"],["nac","Nacionalidade"],["civil","Estado civil","sel:Solteiro(a),Casado(a),Divorciado(a),Viúvo(a),União estável"],["prof","Profissão"],["end","Endereço completo"],["obs","Observações","textarea"]],c:["nome","doc","tel","email"]},
 processos:{t:"Processos",s:"Processos",i:"📁",n:"Novo processo",f:[["num","Nº do processo"],["cliente","Cliente","ref"],["area","Área","sel:Cível,Trabalhista,Criminal,Família,Tributário,Previdenciário,Empresarial"],["tribunal","Vara/Tribunal"],["status","Status","sel:Em andamento,Suspenso,Arquivado,Encerrado"],["valor","Valor da causa (R$)","number"],["obs","Observações","textarea"]],c:["num","cliente","area","status","valor"]},
 prazos:{t:"Prazos e Audiências",s:"Prazos",i:"⏰",n:"Novo prazo",f:[["titulo","Descrição"],["data","Data","date"],["processo","Processo","proc"],["tipo","Tipo","sel:Prazo,Audiência,Reunião,Diligência"],["feito","Concluído","sel:Não,Sim"]],c:["data","titulo","tipo","processo","feito"]},
 financeiro:{t:"Financeiro",s:"Financeiro",i:"💰",n:"Novo lançamento",f:[["desc","Descrição"],["cliente","Cliente","ref"],["tipo","Tipo","sel:Honorário (receita),Despesa"],["valor","Valor (R$)","number"],["venc","Vencimento","date"],["status","Status","sel:Pendente,Pago"]],c:["venc","desc","cliente","tipo","valor","status"]}
@@ -124,14 +140,14 @@ function erro(r){if(r&&r.error)alert("Erro no banco de dados: "+r.error.message)
 function upsert(c,o){sb.from(TB).upsert({colecao:c,id:o.id,dados:o,atualizado_em:new Date().toISOString()}).then(erro)}
 function rem(c,id){sb.from(TB).delete().eq("colecao",c).eq("id",id).then(erro)}
 function pg(from){return sb.from(TB).select("colecao,id,dados").order("id").range(from,from+999).then(function(r){if(r.error){erro(r);return}
- $.each(r.data,function(_,x){if(D[x.colecao])D[x.colecao].push(x.dados)});if(r.data.length==1000)return pg(from+1000)})}
+ $.each(r.data,function(_,x){if(x.colecao=="config"&&x.id=="adv")D.adv=x.dados;else if(D[x.colecao])D[x.colecao].push(x.dados)});if(r.data.length==1000)return pg(from+1000)})}
 function start(){$("#lg").removeClass("on");
  pg(0).then(function(){render()});
  sb.channel("jur").on("postgres_changes",{event:"*",schema:"public",table:TB},function(p){
   var n=p.new||{},o=p.old||{},c;
   if(p.eventType=="DELETE"){c=o.colecao;if(D[c])D[c]=$.grep(D[c],function(r){return r.id!=o.id})}
-  else{c=n.colecao;if(D[c]){D[c]=$.grep(D[c],function(r){return r.id!=n.id});D[c].push(n.dados)}}
-  if(!$("#q").is(":focus"))render()}).subscribe()}
+  else{c=n.colecao;if(c=="config"&&n.id=="adv")D.adv=n.dados;if(D[c]){D[c]=$.grep(D[c],function(r){return r.id!=n.id});D[c].push(n.dados)}}
+  if(!$("#q").is(":focus")&&cur!="procuracao")render()}).subscribe()}
 function init(){
  $("#lg").addClass("on");
  if(SUPABASE_URL.indexOf("COLE")==0){$("#lgmsg").text("Configure a URL e a chave do Supabase no início do script.");return}
@@ -153,9 +169,9 @@ function cell(f,r){var v=r[f[0]],t=f[2]||"";
  if(f[0]=="status"||f[0]=="area"||f[0]=="tipo")return '<span class="tag">'+esc(v)+"</span>";
  return esc(v||"—")}
 /* telas */
-function nav(){var h='<div class="chip"></div><h1>Sistema Jurídico</h1><small>Gestão de escritório · v1.1</small><button data-k="painel"><i>🏠</i><span class="l">Painel</span><span class="s">Painel</span></button>';
+function nav(){var h='<div class="chip"></div><h1>Sistema Jurídico</h1><small>Gestão de escritório · v1.2</small><button data-k="painel"><i>🏠</i><span class="l">Painel</span><span class="s">Painel</span></button>';
  $.each(E,function(k,e){h+='<button data-k="'+k+'"><i>'+e.i+'</i><span class="l">'+e.t+'</span><span class="s">'+e.s+"</span></button>"});
- h+='<button data-k="sair"><i>🚪</i><span class="l">Sair</span><span class="s">Sair</span></button>';$("#nav").html(h).find("button").each(function(){$(this).toggleClass("on",$(this).attr("data-k")==cur)})}
+ h+='<button data-k="procuracao"><i>📜</i><span class="l">Procuração</span><span class="s">Procuração</span></button>';h+='<button data-k="sair"><i>🚪</i><span class="l">Sair</span><span class="s">Sair</span></button>';$("#nav").html(h).find("button").each(function(){$(this).toggleClass("on",$(this).attr("data-k")==cur)})}
 function painel(){
  var t=ymd(0),lim=ymd(7),rec=0,pen=0,des=0,pa=$.grep(D.processos,function(p){return p.status=="Em andamento"}).length;
  var pr=$.grep(D.prazos,function(p){return p.feito!="Sim"&&p.data&&p.data<=lim}).sort(function(a,b){return a.data<b.data?-1:1});
@@ -187,10 +203,44 @@ function lista(k){var e=E[k],rows=D[k].slice(),s=q.toLowerCase();
     if(k=="prazos"&&c=="feito")x=r.feito=="Sim"?"<span class='gn'>Sim</span>":"Não";
     if(k=="financeiro"&&c=="status")x=r.status=="Pago"?"<span class='gn'>Pago</span>":"<span class='rd'>Pendente</span>";
     h+="<td data-l='"+f[1]+"'>"+x+"</td>"});
-   h+="<td class='ac'><button class='ib' data-e='"+r.id+"' title='Editar'>✎</button><button class='ib r' data-d='"+r.id+"' title='Excluir'>🗑</button></td></tr>"});
+   h+="<td class='ac'>"+(k=="clientes"?"<button class='ib' data-pc='"+r.id+"' title='Criar procuração'>📜</button>":"")+"<button class='ib' data-e='"+r.id+"' title='Editar'>✎</button><button class='ib r' data-d='"+r.id+"' title='Excluir'>🗑</button></td></tr>"});
   h+="</table>"}
  return h+"</div>"}
-function draw(){$("#main").html(cur=="painel"?painel():lista(cur))}
+/* procuração */
+var pc=null;
+/* advogado: salvo no banco (colecao "config", id "adv"); até salvar, usa o advogado fictício de teste */
+var ADV0={nome:"Roberto Carvalho Mendes (fictício)",oab:"99.999",uf:"BA",end:"Rua das Acácias, 100, Sala 12, Centro, Itabuna/BA, CEP 45600-000",email:"contato@advocacia-exemplo.com.br",tel:"(73) 99999-0000",cid:"Itabuna/BA"};D.adv=$.extend({},ADV0);
+function dig(s){return String(s||"").replace(/\D/g,"")}
+function cli(id){return $.grep(D.clientes,function(x){return x.id==id})[0]}
+var PF=[["nome","Nome completo"],["doc","CPF/CNPJ"],["rg","RG"],["nac","Nacionalidade"],["civil","Estado civil"],["prof","Profissão"],["end","Endereço completo"]];
+var AF=[["nome","Nome do advogado(a)"],["oab","Nº da OAB"],["uf","UF da OAB"],["end","Endereço do escritório"],["email","E-mail"],["tel","Telefone"],["cid","Cidade (local da assinatura)"]];
+function procuracao(){var c=pc?cli(pc):null,a=D.adv,h="<div class='hero'><div class='chip'></div><h2>Procuração</h2><p>Digite o nome ou CPF do cliente e clique em Criar procuração</p></div>";
+ h+="<div class='pf'><h3>1. Cliente (outorgante)</h3><input id='pq' placeholder='🔍 Nome ou CPF do cliente…' autocomplete='off' value='"+esc(c?c.nome:"")+"'><div id='sug'></div>"+(c?"<div class='sel'>✔ Selecionado: "+esc(c.nome)+" — "+esc(c.doc||"sem CPF")+"</div>":"")+"<div class='pg'>";
+ $.each(PF,function(_,f){h+="<div><label>"+f[1]+"</label><input data-p='"+f[0]+"' value='"+esc(c?(c[f[0]]||(f[0]=="nac"?"brasileiro(a)":"")):"")+"'></div>"});
+ h+="</div></div><div class='pf'><h3>2. Advogado (outorgado) — fica salvo</h3><div class='pg'>";
+ $.each(AF,function(_,f){h+="<div><label>"+f[1]+"</label><input data-a='"+f[0]+"' value='"+esc(a[f[0]]||"")+"'></div>"});
+ h+="</div></div><div class='pf'><h3>3. Poderes</h3><label>Processo vinculado (opcional)</label><select id='pp'><option value=''>— nenhum —</option>";
+ if(c)$.each($.grep(D.processos,function(p){return p.cliente==c.id}),function(_,p){h+="<option value='"+p.id+"'>"+esc(p.num)+" — "+esc(p.area)+"</option>"});
+ h+="</select><label>Finalidade específica (opcional)</label><input id='pfin' placeholder='Ex.: propor ação de cobrança contra…'><label class='ck'><input type='checkbox' id='pesp' checked> Incluir poderes especiais (confessar, transigir, receber e dar quitação etc.)</label><label class='ck'><input type='checkbox' id='psub' checked> Permitir substabelecer</label>";
+ h+="<div class='acts'><button class='btn g' id='plimpa'>Limpar</button><button class='btn' id='pcria'>📜 Criar procuração</button></div><div id='pmsg0' class='rd' style='margin-top:10px;font:14px system-ui,sans-serif;text-align:right'></div></div><div id='pout'></div>";
+ return h}
+function textoProc(){var v={},a={},cnpj;
+ $("#main [data-p]").each(function(){v[$(this).attr("data-p")]=$.trim($(this).val())});
+ $("#main [data-a]").each(function(){a[$(this).attr("data-a")]=$.trim($(this).val())});
+ cnpj=dig(v.doc).length==14;v.civil=(v.civil||"").toLowerCase();
+ var L=function(s,t){return s?t:""},o="<p><b>OUTORGANTE:</b> <b>"+esc(v.nome.toUpperCase())+"</b>, ";
+ if(cnpj)o+="pessoa jurídica de direito privado, inscrita no CNPJ sob o nº "+esc(v.doc)+L(v.end,", com sede em "+esc(v.end))+".</p>";
+ else o+=[v.nac,v.civil,v.prof].filter(Boolean).map(esc).join(", ")+([v.nac,v.civil,v.prof].some(Boolean)?", ":"")+L(v.rg,"portador(a) do RG nº "+esc(v.rg)+", ")+"inscrito(a) no CPF sob o nº "+esc(v.doc||"_______________")+", residente e domiciliado(a) em "+esc(v.end||"_____________________________________")+".</p>";
+ o+="<p><b>OUTORGADO(A):</b> <b>"+esc((a.nome||"_______________").toUpperCase())+"</b>, advogado(a), inscrito(a) na Ordem dos Advogados do Brasil, Seccional "+esc(a.uf||"__")+", sob o nº "+esc(a.oab||"______")+L(a.end,", com escritório profissional em "+esc(a.end))+L(a.email,", e-mail "+esc(a.email))+L(a.tel,", telefone "+esc(a.tel))+".</p>";
+ var p=$.grep(D.processos,function(x){return x.id==$("#pp").val()})[0],fin=$.trim($("#pfin").val());
+ o+="<p><b>PODERES:</b> Pelo presente instrumento particular de mandato, o(a) OUTORGANTE nomeia e constitui seu(sua) bastante procurador(a) o(a) OUTORGADO(A), a quem confere amplos poderes para o foro em geral, com a cláusula <i>ad judicia et extra</i>, para representá-lo(a) perante qualquer juízo, instância ou tribunal, repartições públicas federais, estaduais e municipais, autarquias e entidades paraestatais, podendo propor contra quem de direito as ações competentes e defendê-lo(a) nas contrárias, seguindo umas e outras até final decisão, usando os recursos legais e acompanhando-os";
+ if($("#pesp").prop("checked"))o+=", conferindo-lhe ainda poderes especiais para receber citação, confessar, reconhecer a procedência do pedido, transigir, desistir, renunciar ao direito sobre o qual se funda a ação, receber e dar quitação, firmar compromisso e assinar declaração de hipossuficiência econômica, nos termos do art. 105 do Código de Processo Civil";
+ if($("#psub").prop("checked"))o+=", podendo ainda substabelecer esta a outrem, com ou sem reserva de iguais poderes";
+ o+=", dando tudo por bom, firme e valioso.</p>";
+ if(p||fin)o+="<p><b>FINALIDADE:</b> Especialmente para "+(fin?esc(fin):"")+(p&&fin?", inclusive ":"")+(p?"atuar nos autos do processo nº "+esc(p.num)+(p.tribunal?", em trâmite perante a "+esc(p.tribunal):""):"")+".</p>";
+ var d=new Date().toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"});
+ return "<h1>PROCURAÇÃO <i>AD JUDICIA ET EXTRA</i></h1>"+o+"<p class='dt'>"+esc(a.cid||"_______________")+", "+d+".</p><div class='as'><b>"+esc(v.nome.toUpperCase())+"</b><br>"+(cnpj?"CNPJ":"CPF")+": "+esc(v.doc||"_______________")+"</div>"}
+function draw(){$("#main").html(cur=="painel"?painel():cur=="procuracao"?procuracao():lista(cur))}
 function render(){nav();draw()}
 function form(id){var e=E[cur],r=id?($.grep(D[cur],function(x){return x.id==id})[0]||{}):{};
  var h="<h3>"+(id?"Editar":"Novo")+" — "+e.t+"</h3>";
@@ -218,9 +268,95 @@ $("#fab").on("click",function(){fab(!$("#fw").hasClass("open"))});
 $("#scrim").on("click",function(){fab(false)});
 $("#minis").on("click",".mini",function(){cur=$(this).attr("data-k");q="";fab(false);render();form(null)});
 /* eventos */
-$("#nav").on("click","button",function(){if($(this).attr("data-k")=="sair"){sb.auth.signOut().then(function(){location.reload()});return}cur=$(this).attr("data-k");q="";fab(false);render();window.scrollTo(0,0)});
+$("#nav").on("click","button",function(){if($(this).attr("data-k")=="sair"){sb.auth.signOut().then(function(){location.reload()});return}cur=$(this).attr("data-k");q="";pc=null;fab(false);render();window.scrollTo(0,0)});
 $("#main").on("input","#q",function(){q=this.value;var p=this.selectionStart;draw();var n=$("#q").get(0);n.focus();n.setSelectionRange(p,p)});
 $("#main").on("click","[data-e]",function(){form($(this).attr("data-e"))});
+/* eventos da procuração */
+function busca(t){var s=t.toLowerCase(),n=dig(t);if(!s)return[];
+ return $.grep(D.clientes,function(c){return (c.nome||"").toLowerCase().indexOf(s)>-1||(n.length>=3&&dig(c.doc).indexOf(n)>-1)})}
+$("#main").on("click","[data-pc]",function(){pc=$(this).attr("data-pc");cur="procuracao";render();window.scrollTo(0,0)});
+$("#main").on("input","#pq",function(){var r=busca($.trim(this.value)).slice(0,8),h="";
+ $.each(r,function(_,c){h+="<div class='it' data-ps='"+c.id+"'>"+esc(c.nome)+"<small>"+esc(c.doc||"")+"</small></div>"});
+ if($.trim(this.value)&&!r.length)h="<div class='it' style='cursor:default;color:var(--mu)'>Nenhum cliente encontrado — preencha os dados abaixo manualmente.</div>";
+ $("#sug").html(h)});
+$("#main").on("click","[data-ps]",function(){pc=$(this).attr("data-ps");draw()});
+$("#main").on("click","#plimpa",function(){pc=null;draw()});
+$("#main").on("click","#pcria",function(){
+ var nm0=$.trim($("#main [data-p=nome]").val());
+ if(!pc&&!nm0){var t=$.trim($("#pq").val()),r=busca(t),ex=$.grep(r,function(c){return (c.nome||"").toLowerCase()==t.toLowerCase()||(dig(t).length>=11&&dig(c.doc)==dig(t))});
+  if(ex.length==1)r=ex;
+  if(t&&r.length==1){pc=r[0].id;draw();$("#pcria").trigger("click");return}
+  $("#pmsg0").html(!t?"Digite o nome ou CPF do cliente.":r.length>1?"Foram encontrados "+r.length+" clientes — toque no nome certo na lista abaixo do campo de busca.":"Nenhum cliente encontrado com esse nome ou CPF. Preencha os dados do cliente nos campos.");
+  if(r.length>1)$("#pq").trigger("input");
+  $("#pq")[0].scrollIntoView({behavior:"smooth",block:"center"});$("#pq").focus();return}
+ $("#pmsg0").html("");
+ var na={id:"adv"};$("#main [data-a]").each(function(){na[$(this).attr("data-a")]=$.trim($(this).val())});
+ if(JSON.stringify(na)!=JSON.stringify($.extend({id:"adv"},D.adv))){D.adv=na;upsert("config",na)}
+ var c=pc?cli(pc):null,mud=false;if(c)$("#main [data-p]").each(function(){var k=$(this).attr("data-p"),v=$.trim($(this).val());if(v&&c[k]!=v){c[k]=v;mud=true}});
+ if(mud)upsert("clientes",c);
+ $("#pout").html("<h3>Procuração pronta <small style='color:var(--mu);font-weight:400'>— clique no texto para ajustar antes de imprimir</small></h3><div class='paper' id='ppap' contenteditable='true'>"+textoProc()+"</div><div class='acts' style='justify-content:center'><button class='btn' id='pdoc'>📄 Baixar Word</button><button class='btn' id='ppdf'>📕 Baixar PDF</button><button class='btn g' id='pimp'>🖨 Imprimir</button><button class='btn g' id='pcop'>📋 Copiar</button></div><div class='empty' id='pmsg' style='padding:8px'></div>");
+ $("#pout")[0].scrollIntoView({behavior:"smooth"})});
+$("#main").on("click","#pimp",function(){$("#prt").html("<div class='paper'>"+$("#ppap").html()+"</div>");try{window.print()}catch(e){}
+ $("#pmsg").text("Se a janela de impressão não abrir (link do Claude), use o botão Copiar e cole no Word.")});
+/* Word (.docx) e PDF */
+var DL=null;try{if(window.claude&&claude.use)claude.use("downloads").then(function(d){DL=d},function(){})}catch(e){}
+function lib(u,ok){return ok()?$.Deferred().resolve():$.ajax({url:u,dataType:"script",cache:true})}
+function nomeArq(ext){var n=$.trim($("#main [data-p=nome]").val())||"cliente";return "Procuracao - "+n.replace(/[\\\/:*?"<>|]/g,"")+"."+ext}
+function baixar(nome,blob){var m=$("#pmsg");
+ if(DL)return DL.save({filename:nome,data:blob}).then(function(){m.text("✔ Arquivo "+nome+" baixado.")},function(e){m.text(e&&e.code=="declined"?"Download cancelado.":"Não foi possível baixar aqui ("+(e&&e.code||"erro")+"). Abra o sistema pelo arquivo no computador.")});
+ if(window.top!==window&&window.claude){m.text("Download ainda não disponível nesta tela — aguarde alguns segundos e tente de novo.");return}
+ var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);m.text("✔ Arquivo "+nome+" baixado — abra e imprima.")}
+function xe(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function wruns(node,b,i,sz){var o="";$.each(node.childNodes,function(_,n){
+ if(n.nodeType==3){if(n.nodeValue)o+='<w:r><w:rPr>'+(b?'<w:b/>':'')+(i?'<w:i/>':'')+(sz?'<w:sz w:val="'+sz+'"/>':'')+'</w:rPr><w:t xml:space="preserve">'+xe(n.nodeValue)+'</w:t></w:r>'}
+ else if(n.nodeName=="BR")o+='<w:r><w:br/></w:r>';
+ else if(n.nodeType==1)o+=wruns(n,b||/^(B|STRONG|H1)$/.test(n.nodeName),i||/^(I|EM)$/.test(n.nodeName),sz)});return o}
+function docxXml(el){var body="";
+ $.each(el.childNodes,function(_,n){if(n.nodeType==3&&!$.trim(n.nodeValue))return;
+  var jc="both",bef=0,aft=240,sz=0,b=false,t=n.nodeName,c=n.nodeType==1?n.className:"";
+  if(t=="H1"){jc="center";aft=480;sz=28;b=true}else if(c=="dt"){jc="right";bef=360}else if(c=="as"){jc="center";bef=1200;aft=0;body+='<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="1200" w:after="0"/></w:pPr><w:r><w:t>_____________________________________________</w:t></w:r></w:p>';bef=0}
+  body+='<w:p><w:pPr><w:jc w:val="'+jc+'"/><w:spacing w:before="'+bef+'" w:after="'+aft+'" w:line="360" w:lineRule="auto"/></w:pPr>'+(n.nodeType==3?'<w:r><w:t xml:space="preserve">'+xe(n.nodeValue)+'</w:t></w:r>':wruns(n,b,false,sz))+'</w:p>'});
+ return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1701" w:right="1134" w:bottom="1134" w:left="1701" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>'}
+function gerarDocx(){return lib("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js",function(){return window.JSZip}).then(function(){var z=new JSZip();
+ z.file("[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+ z.file("_rels/.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+ z.file("word/_rels/document.xml.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+ z.file("word/styles.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" w:eastAsia="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="pt-BR"/></w:rPr></w:rPrDefault></w:docDefaults></w:styles>');
+ z.file("word/document.xml",docxXml($("#ppap")[0]));
+ return z.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"})})}
+function pwords(node,b,i,acc){acc=acc||{ws:[],cur:null};$.each(node.childNodes,function(_,n){
+ if(n.nodeType==3){var s=n.nodeValue.replace(/\s+/g," ");for(var k=0;k<s.length;k++){var ch=s[k];
+  if(ch==" "){acc.cur=null;continue}
+  if(!acc.cur){acc.cur=[];acc.ws.push(acc.cur)}var l=acc.cur[acc.cur.length-1];
+  if(l&&l.b==b&&l.i==i)l.t+=ch;else acc.cur.push({t:ch,b:b,i:i})}}
+ else if(n.nodeName=="BR"){acc.cur=null;acc.ws.push("BR")}
+ else if(n.nodeType==1)pwords(n,b||/^(B|STRONG|H1)$/.test(n.nodeName),i||/^(I|EM)$/.test(n.nodeName),acc)});return acc.ws}
+function gerarPdf(){return lib("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",function(){return window.jspdf}).then(function(){
+ var doc=new jspdf.jsPDF({unit:"mm",format:"a4"}),L=30,R=20,T=30,B=25,W=210-L-R,y=T;
+ function fs(g){doc.setFont("times",g.b&&g.i?"bolditalic":g.b?"bold":g.i?"italic":"normal")}
+ function ww(w){var s=0;$.each(w,function(_,g){fs(g);s+=doc.getTextWidth(g.t)});return s}
+ function par(n,jc,sz,bold,bef,aft){doc.setFontSize(sz);var lh=sz*.3528*1.5,ws=pwords(n,bold,false),lines=[],ln=[],lw=0,sp;
+  doc.setFont("times","normal");sp=doc.getTextWidth(" ");
+  $.each(ws,function(_,w){if(w=="BR"){lines.push({w:ln,end:1});ln=[];lw=0;return}var x=ww(w);
+   if(ln.length&&lw+sp+x>W){lines.push({w:ln});ln=[];lw=0}lw+=(ln.length?sp:0)+x;ln.push({w:w,x:x})});
+  if(ln.length)lines.push({w:ln,end:1});if(lines.length)lines[lines.length-1].end=1;
+  y+=bef;
+  $.each(lines,function(_,l){if(y+lh>297-B){doc.addPage();y=T}
+   var tot=0;$.each(l.w,function(_,o){tot+=o.x});var gap=sp,x0=L,nat=tot+sp*Math.max(l.w.length-1,0);
+   if(jc=="both"&&!l.end&&l.w.length>1)gap=(W-tot)/(l.w.length-1);else if(jc=="center")x0=L+(W-nat)/2;else if(jc=="right")x0=L+W-nat;
+   y+=lh*.8;var x=x0;$.each(l.w,function(_,o){var xx=x;$.each(o.w,function(_,g){fs(g);doc.text(g.t,xx,y);xx+=doc.getTextWidth(g.t)});x+=o.x+gap});y+=lh*.2});
+  y+=aft}
+ $.each($("#ppap")[0].childNodes,function(_,n){if(n.nodeType==3){if(!$.trim(n.nodeValue))return;var p=document.createElement("p");p.textContent=n.nodeValue;n=p}
+  var c=n.className||"";
+  if(n.nodeName=="H1")par(n,"center",14,true,0,8);
+  else if(c=="dt")par(n,"right",12,false,6,4);
+  else if(c=="as"){y+=22;if(y>297-B-20){doc.addPage();y=T+10}doc.setLineWidth(.3);doc.line(L+W*.2,y,L+W*.8,y);y+=1;par(n,"center",12,false,0,0)}
+  else par(n,"both",12,false,0,4)});
+ return doc.output("blob")})}
+$("#main").on("click","#pdoc,#ppdf",function(){var pdf=this.id=="ppdf",b=$(this).prop("disabled",true);$("#pmsg").text("Gerando "+(pdf?"PDF":"Word")+"…");
+ (pdf?gerarPdf():gerarDocx()).then(function(blob){return baixar(nomeArq(pdf?"pdf":"docx"),blob)},function(){$("#pmsg").text("Não foi possível gerar o arquivo — verifique a internet e tente de novo.")}).always(function(){b.prop("disabled",false)})});
+$("#main").on("click","#pcop",function(){var el=$("#ppap")[0],html=el.innerHTML,txt=el.innerText,ok=function(){$("#pmsg").text("✔ Procuração copiada — cole no Word (Ctrl+V).")},er=function(){$("#pmsg").text("Não foi possível copiar automaticamente: selecione o texto e use Ctrl+C.")};
+ try{if(window.ClipboardItem&&navigator.clipboard.write)navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([txt],{type:"text/plain"})})]).then(ok,function(){navigator.clipboard.writeText(txt).then(ok,er)});else navigator.clipboard.writeText(txt).then(ok,er)}catch(e){er()}});
 $("#main").on("click","[data-d]",function(){var b=$(this),id=b.attr("data-d");
  if(b.hasClass("conf")){D[cur]=$.grep(D[cur],function(r){return r.id!=id});rem(cur,id);render()}
  else b.addClass("conf").text("Confirmar?")});
